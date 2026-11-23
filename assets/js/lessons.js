@@ -24,7 +24,8 @@ window.SKILLS = {
   "ground-in-docs":{ name: "給 AI 資料再回答",     desc: "把法規、手冊等可信資料交給 AI，要求只根據資料回答並標出處，查不到就說沒寫到。" },
   "ai-persona":    { name: "替 AI 設定角色",       desc: "回答規則和說話語氣分開寫，換角色、換語氣也不影響內容的嚴謹。" },
   "ai-tools":      { name: "給 AI 工具去查",       desc: "AI 不知道的最新資料，做成工具讓它自己判斷何時去查、查幾次。" },
-  "rules-file":    { name: "幫 AI 寫員工手冊",     desc: "把要求寫成一份規則檔，開新對話 AI 先讀；發現做錯就補一條規則，下次不再犯。" }
+  "rules-file":    { name: "幫 AI 寫員工手冊",     desc: "把要求寫成一份規則檔，開新對話 AI 先讀；發現做錯就補一條規則，下次不再犯。" },
+  "workflow-graph":{ name: "拆成有檢查的流程",     desc: "把工作拆成幾個關卡，每關用程式或另一個 AI 檢查，錯在哪關就退回哪關，卡住就停下來交給人決定。" }
 };
 
 /* 工具清單：LESSONS 的 tools 欄位只能用這裡的名稱。
@@ -139,6 +140,18 @@ window.LESSONS = [
     cover: "assets/img/lesson-09/new-cards.webp",
     tools: ["Claude Code", "GitHub Pages"],
     skills: ["rules-file", "ai-asks-me", "human-judge"],
+    isNew: true
+  },
+  {
+    no: 10,
+    date: "2026-11-10",
+    course: "把你的工作拆成 AI 能做的流程",
+    title: "化工廠新人工安入門：讓 AI 照流程、層層檢查做出教學簡報",
+    summary: "把 6 部工安法規整理成 64 頁的 LLM Wiki，再設計一張有自動檢查和人工關卡的流程圖，讓 AI 只根據 wiki 做出 15 頁新人教學簡報。中途剎車 2 次，還抓到 wiki 漏掉的但書。",
+    url: "lessons/lesson-10.html",
+    cover: "assets/img/lesson-10/slides-cover.webp",
+    tools: ["Claude Code", "GitHub Pages"],
+    skills: ["workflow-graph", "ai-asks-me", "ground-in-docs", "rules-file", "human-judge"],
     isNew: true
   }
 ];

@@ -1,0 +1,285 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 10 堂｜化工廠新人工安入門</title>
+  <meta name="description" content="把 6 部工安法規整理成 LLM Wiki，再設計一張有自動檢查和人工關卡的流程圖，讓 AI 只根據 wiki 做出 15 頁新人教學簡報。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-root="../" data-lesson="10">
+
+<header class="site-header">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="brand-mark">AI</span>生成式 AI 作品集</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="../index.html">作品集</a> / 第 10 堂</div>
+
+  <section class="lesson-hero">
+    <div class="eyebrow">第 10 堂 · 11/10 · 把你的工作拆成 AI 能做的流程</div>
+    <h1>化工廠新人工安入門：讓 AI 照流程、層層檢查做出教學簡報</h1>
+    <p class="lead">我把化工廠常用的 6 部工安法規，先整理成一套給新人查的 <strong>LLM Wiki</strong>（AI 整理的知識庫），再讓 AI <strong>只根據這個 wiki</strong> 做一份新人訓練用的 HTML 簡報。重點不是叫 AI「做一份簡報」，而是先畫好一張<strong>流程圖（graph）</strong>：每一關做什麼、怎麼檢查、錯了退回哪裡、什麼時候要停下來問我。</p>
+    <div class="meta" id="lesson-meta"></div>
+    <div class="links hero-links">
+      <a class="btn" href="https://lcycool-ht.github.io/safety-wiki/slides" target="_blank" rel="noopener">打開教學簡報 ↗</a>
+      <a class="btn ghost" href="https://github.com/LCYCOOL-HT/safety-wiki/blob/main/wiki/index.md" target="_blank" rel="noopener">看 LLM Wiki 目錄 ↗</a>
+    </div>
+    <figure class="shot hero-shot">
+      <img src="../assets/img/lesson-10/slides-inner.webp" alt="教學簡報第 12 頁「高處作業：2 公尺是防墜的起點」，四張重點卡片各標了設施規則的條號，下方是「記住這句」">
+      <figcaption>簡報內頁：每張卡片都標了條號，點下去就開啟法規原文</figcaption>
+    </figure>
+  </section>
+
+  <section class="tldr">
+    <div class="tldr-item"><h3>想解決的問題</h3><p>化工廠新人通常知道自己「要做什麼工作」，但不知道該查哪一部法規；而法規簡報只要有一句講錯，就可能讓人做錯判斷。</p></div>
+    <div class="tldr-item"><h3>AI 怎麼幫忙</h3><p>AI 先一題一題問我需求，再建 wiki、做簡報；每一關都有程式檢查和另一個 AI 獨立審查，卡住時停下來交給我決定。整個作業都在 Claude Code 裡完成。</p></div>
+    <div class="tldr-item"><h3>成果</h3><p>64 頁的工安法規 wiki，和一份 15 頁、分 4 章的新人教學簡報，每個重點都追得回法規條號。過程中剎車 2 次，還抓到 wiki 漏掉的好幾處「但書」。</p></div>
+  </section>
+
+  <section class="block" id="concept">
+    <h2><span class="num">01</span>先搞懂 Loop 和 Graph：把工作拆成有檢查、會退回的流程</h2>
+    <p>這堂課的主題是「把你的工作拆成 AI 能做的流程」。<strong>Loop</strong> 和 <strong>Graph</strong> 不是 App，而是一種交代工作的方法；你不用寫程式，也能把它用在請 AI 做事上。</p>
+
+    <h3>因為一句話叫 AI 做，最後常常是「我自己變成那個 loop」</h3>
+    <p>第 10 堂講義舉的例子是：只說一句「根據 wiki 做一份 HTML 簡報」，AI 很快就說「做好了！」。接著你開始一直修：第 5 頁字太多、這個數字是哪裡來的、相關資料只用了一部分、有一段結論講反了。老師的說法是：<strong>這裡也有 loop，只是你自己就是那個 loop</strong>，每一輪都要你看完、再下下一句指令。</p>
+
+    <h3>所以把「怎麼修」寫成規格，讓 AI 自己做、自己檢查：這就是 Loop</h3>
+    <p>Loop 就是「做 → 檢查 → 不通過就修 → 再檢查」。講義說一個 loop 要寫清楚五件事：<strong>目標、限制、完成標準、停止條件、什麼時候開始跑</strong>，前三件就是第 9 堂「當老闆」學過的。檢查分兩種：</p>
+    <ul>
+      <li><strong>程式檢查</strong>：條號找不找得到、連結斷了沒、字數有沒有超過，這些用程式查最準。（我寫了檢查程式，查 wiki 和大綱的條號、字數、欄位）</li>
+      <li><strong>AI 審查</strong>：內容有沒有忠於來源、有沒有講反。講義特別提醒：<strong>不要叫 AI 審自己的作品</strong>，要開新的對話，只給它成品和來源。（我讓另一個 AI 只拿到產物和 wiki，不給製作過程）</li>
+    </ul>
+
+    <h3>工作有好幾個階段時，先把流程畫好：這就是 Graph</h3>
+    <p>講義用學校的申請流程比喻：系辦 → 院 → 教務處，不能跳關，卡住會退回特定一關。在 loop 裡是 AI 決定下一步；在 <strong>graph</strong> 裡，<strong>流程是你事先畫好的</strong>，錯在哪一關就退回哪一關，不用整份重來。我的簡報流程是這樣：</p>
+    <div class="flow">
+      <div><b>規格</b>寫清楚讀者、範圍、頁數、字數上限（我確認）</div>
+      <div class="arrow">→</div>
+      <div><b>取材</b>只讀 wiki，用程式抽出事實（程式＋另一個 AI 核對）</div>
+      <div class="arrow">→</div>
+      <div><b>大綱</b>每頁的學習目標、重點、條號（程式＋AI 審查，再由我確認）</div>
+      <div class="arrow">→</div>
+      <div><b>投影片</b>依大綱做 HTML（程式查一致，我自己試用）</div>
+      <div class="arrow">→</div>
+      <div><b>發佈</b>存版本、記一筆工作紀錄</div>
+    </div>
+    <p>講義說「每一格裡面，還是 loop」：graph 決定大流程，loop 負責每一格的反覆修正。好的 graph 是「<strong>大圈很少轉，小圈轉得很快</strong>」：錯誤要在離源頭最近的地方被抓到；常常從最後一關退回起點，代表檢查該往前移。</p>
+
+    <h3>但流程跑起來不會自己停，所以要有剎車和人工關卡</h3>
+    <p>講義說：<strong>沒人看管的 loop，就是在沒人看管下犯錯的 loop</strong>。而且一個 loop 用掉的 token（AI 計費的單位）遠多於聊天，會花錢。所以要設剎車：最多改 3 輪、資料不足就停，不要讓 AI 用自己的知識硬湊。我實際跑的時候也遇到另一個限制：有些問題不是內容錯，而是<strong>規則本身互相衝突</strong>，或是「好不好看」，這些程式判斷不了，只能停下來讓人決定（過程見下方第三、四階段）。</p>
+
+    <h3>一般人會在 Coding Agent 裡用到它：先寫好「完成的定義」</h3>
+    <p>講義介紹的 Claude Code、Codex、Antigravity 這類 <strong>Coding Agent</strong>（會自己讀檔、改檔、跑程式的 AI），可以直接在你的資料夾裡跑檢查程式、存版本，所以很適合做 loop 和 graph。我這次就是在 <a href="../tools/claude-code.html">Claude Code</a> 裡完成的。不過講義也說不一定要堅持用 graph：一次性、自己會看的工作，用一句 prompt 就好；一直重複同樣的修正，再升級成 loop；各階段標準不同，才拆成 graph。不管用哪一種，記得第 10 堂的一句話：<strong>說「檢查一下」不算驗證；說「做好一點」不算規格。</strong></p>
+  </section>
+
+  <section class="block" id="process">
+    <h2><span class="num">02</span>過程</h2>
+
+    <div class="callout"><b>名詞小抄</b>
+      <ul>
+        <li><strong>LLM Wiki</strong>：Karpathy 提出的做法。原始資料放在 <code>raw/</code> 一字不改，由 AI 讀過後整理成一頁一頁互相連結的筆記（wiki），另外有目錄 index.md 和工作紀錄 log.md。</li>
+        <li><strong>ingest</strong>：把一份資料「讀進來」，整理成 wiki 頁面。我是一次 ingest 一部法規。</li>
+        <li><strong>AGENTS.md</strong>：給 AI 看的「員工手冊」，寫 wiki 和簡報的規則，換新對話 AI 也會照著做（第 9 堂的 CLAUDE.md 是同一種東西）。</li>
+        <li><strong>但書</strong>：法條裡「但……不在此限」這種例外規定。漏掉它，規定看起來就會適用得比實際更廣。</li>
+        <li><strong>error／warn</strong>：審查的結果分級。error 是確定有錯，warn 是有疑慮、可能誤導。</li>
+        <li><strong>剎車</strong>：同一個檢查退回 3 次還不過，AI 就停下來，把問題整理好交給我決定。</li>
+      </ul>
+    </div>
+
+    <p>整個作業都在 Claude Code 裡完成，建 wiki 和做簡報都照老師說的「<strong>先討論、後生成</strong>」：先讓 AI 問清楚需求、我確認後，才開始建檔。</p>
+
+    <h3>第一階段：先討論、後生成，建工安法規 Wiki</h3>
+    <ol class="steps">
+      <li class="step">
+        <h3>開場先說「先不要寫」，請 AI 一題一題問我</h3>
+        <p>我開新對話，交代目標和資料，附上 Karpathy 的原文，請 AI 在寫 AGENTS.md 之前先幫我釐清想法。資料是全國法規資料庫的 6 部工安法規，共 573 條，沿用<a href="lesson-07.html">第 7 堂</a>抓的條文。</p>
+        <p>AI 一題一題問。頁面怎麼組織，它建議只照「工作情境」分頁，我沒有選它的建議，回答「<strong>法規和情境都要</strong>」：知道要做什麼工作就查情境，想看整部法規就查法規。其他題目：讀者程度選「新人白話＋附條號」，ingest 方式選「一次一部，逐部確認」。</p>
+        <figure class="shot narrow"><img src="../assets/img/lesson-10/ai-asks-structure.webp" alt="AI 問 Wiki 頁面要用什麼方式組織，建議以作業情境為主，我在 Other 填入「法規和情境都要」" loading="lazy"><figcaption>AI 的建議是照作業情境分頁，我改成「法規和情境都要」</figcaption></figure>
+      </li>
+      <li class="step">
+        <h3>不讓 AI 自己編情境，先 ingest 一部試試看</h3>
+        <p>AI 整理出需求摘要後，我提出修改：<strong>情境不要預先列清單</strong>，要根據 ingest 的法規內容來決定。AI 把規則改成「至少 2 條條文講同一件事，才開一個情境頁」，避免它自己編情境。</p>
+        <p>為了「不能講錯」，規則也寫明：原文一字不改，是唯一的事實來源；用白話寫，每個說法都附條號；條文沒寫的數字、期限、罰則一律不寫；AI 自己的解讀放在「補充說明」框，跟法規要求分開。</p>
+        <p>先 ingest 一部（缺氧症預防規則）看結果：產生 8 頁，自我檢查程式抓到 3 個問題並修正。試做時我還做了兩個調整：本來用 Obsidian（一套筆記軟體）的格式，想到要放在 GitHub 上給人看，就改回 GitHub 能直接顯示的格式；GitHub 上沒有回首頁的連結，就請它每頁加導覽列，並寫進 AGENTS.md。</p>
+        <figure class="shot"><img src="../assets/img/lesson-10/wiki-scenario-page.webp" alt="wiki 情境頁「進入缺氧危險場所作業」：分成什麼時候會遇到、作業前、作業中，每一點都附缺氧症預防規則的條號" loading="lazy"><figcaption>情境頁範例「進入缺氧危險場所作業」：作業前、作業中的檢查清單，每一點都附條號</figcaption></figure>
+      </li>
+      <li class="step">
+        <h3>沒問題再做剩下 5 部，每做完一部就檢查、存版本</h3>
+        <p>6 部全部 ingest 完，共 64 頁：法規頁 6、情境頁 34、名詞頁 24。跨法規整合的部分最能看出 wiki 比直接讀條文有用。重複使用的檢查程式放進 <code>tools/</code> 資料夾，用法寫進 AGENTS.md，換新對話 AI 也知道怎麼用。</p>
+        <p>建 wiki 本身也是一個 loop：一次 ingest 一部法規 → 跑檢查程式（條號在原文找得到、連結沒斷、沒有沒人連到的孤兒頁）→ 有錯就修 → 存版本，再做下一部。</p>
+      </li>
+    </ol>
+
+    <h3>第二階段：先討論、後生成，設計簡報的 graph</h3>
+    <ol class="steps">
+      <li class="step">
+        <h3>AI 問「用 graph 做投影片」是什麼意思，我說清楚要的是流程</h3>
+        <p>我要求用 graph 的方式做，先把流程畫出來一起釐清，不要先定案。AI 問我「用 graph 做投影片」是指哪一種，例如投影片裡放流程圖。我的回答是：把簡報生成設計成一個 <strong>Agentic State Graph</strong>（狀態圖），拆成節點、每一關的產物、自動檢查和人工確認關卡。</p>
+        <figure class="shot narrow"><img src="../assets/img/lesson-10/my-graph-definition.webp" alt="AI 問「用 graph 的方式做投影片」是指哪一種，我在 Other 回答要設計成 Agentic State Graph，拆成節點、狀態產物、自動檢查邊和人工確認關卡" loading="lazy"><figcaption>AI 以為是「投影片裡放圖」，我說明要的是有節點、檢查和人工關卡的流程</figcaption></figure>
+        <p>使用情境我選「新人自學」，範圍選「精選主線＋延伸節點」。我也決定：照狀態圖執行、每頁加學習目標和自我檢查、最多改 3 輪的剎車、資料不足就停，全部寫進 AGENTS.md。另外我要求風格要像「<strong>溫暖的二次元學姊一步步帶領新手</strong>」（這個決定後來出了問題）。</p>
+      </li>
+      <li class="step">
+        <h3>讓簡報的每一句都追得回法規：分三層對應，每層都有檢查</h3>
+        <p>簡報規則的第一條就是「資料來源只有 wiki，不可以用自己的知識補」。為了做到這點，我把對應關係分成三層：</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>對應</th><th>怎麼對應</th><th>誰檢查</th></tr></thead>
+            <tbody>
+              <tr><td>① 法規 → wiki</td><td>wiki 每個重點都附條號，連到原文的那一條</td><td>檢查程式：條號在原文找得到、連結沒斷</td></tr>
+              <tr><td>② wiki → 大綱</td><td>用程式從 25 個情境頁抽出 wiki 原句當「事實」，不讓 AI 改寫；大綱的每個重點都要對得到其中一筆</td><td>程式檢查＋另一個 AI 獨立審查</td></tr>
+              <tr><td>③ 大綱 → 投影片</td><td>投影片的標題、重點、「記住這句」都來自大綱，每個重點至少標一個條號</td><td>程式：頁數、標題、條號都和大綱一致</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>另外，每筆事實都記下來源 wiki 頁的「指紋」。之後 wiki 有修改，指紋對不上，就知道簡報要從取材那一步重跑。</p>
+        <figure class="shot narrow"><img src="../assets/img/lesson-10/state-graph-final.webp" alt="最後版本的簡報狀態圖：N0 需求規格到 N4 發佈紀錄，中間有 C1～C3 自動檢查和 G0～G2 人工確認關卡，旁邊註明不通過時退回哪裡" loading="lazy"><figcaption>最後版本的狀態圖：藍色是 AI 做事的關卡、橘色是自動檢查（不通過最多退回 3 次）、綠色是我確認的人工關卡</figcaption></figure>
+        <details class="fold">
+          <summary>每一關做什麼、怎麼檢查（展開）</summary>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>關卡</th><th>做什麼（產物）</th><th>怎麼檢查／不通過退回哪</th></tr></thead>
+              <tbody>
+                <tr><td>N0 需求規格</td><td>寫 brief.md：讀者、範圍、頁數、字數上限</td><td>G0：我確認，不通過回 N0</td></tr>
+                <tr><td>N1 取材</td><td>只讀 wiki，用程式抽出事實</td><td>C1：程式查條號、來源頁、有沒有漏抽；另一個 AI 逐筆比對 wiki 和條文 → 退回 N1</td></tr>
+                <tr><td>N2 大綱</td><td>每頁的學習目標、重點、條號、記住這句</td><td>C2：程式查每個重點都對得到事實、字數、欄位；AI 獨立審查有沒有斷章取義 → 退回 N2。G1：我確認大綱</td></tr>
+                <tr><td>N3 投影片</td><td>依大綱做 HTML，版型照我選的設計稿</td><td>C3：程式查投影片和大綱一致、條號對得到原文 → 退回 N3。G2：我自己試用</td></tr>
+                <tr><td>N4 發佈紀錄</td><td>存版本、在 log.md 記一筆</td><td>—</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </li>
+    </ol>
+
+    <h3>第三階段：跑 graph，兩次剎車</h3>
+    <ol class="steps">
+      <li class="step">
+        <h3>取材抽出 384 筆事實，審查竟然抓到 wiki 漏掉的但書</h3>
+        <p>N1 取材抽出 384 筆事實，3 個 AI 審查員分工、同時逐筆核對條文：0 個 error、21 個 warn。寫大綱時又發現漏抽 20 筆（例如職災「8 小時內通報」的 4 種情形），所以在 C1 加了「漏抽」的程式檢查，補抽後 warn 共 24 筆。</p>
+        <p>我看不懂 warn 是什麼問題，就請 AI 先講解。原來大多是 wiki 把條文改成白話時，<strong>刪掉了「但書」</strong>。例如 wiki 寫「讓氧氣濃度保持在 18% 以上」，但條文還有「但為防止爆炸、氧化或作業上有顯著困難致不能實施換氣者，不在此限」。如果簡報只教「一定要換氣到 18%」，新人會以為沒有例外。</p>
+        <figure class="shot"><img src="../assets/img/lesson-10/review-18-percent.webp" alt="AI 解釋 18% 和 24 筆 warn 的問題：wiki 寫的和法條原文對照，原文有不在此限的但書；並列出 24 筆的分類和兩個做法" loading="lazy"><figcaption>AI 解釋審查抓到的典型錯誤：wiki 漏掉了「不在此限」的例外</figcaption></figure>
+      </li>
+      <li class="step">
+        <h3>第一次剎車：4 個 error 都是「學姊說的話」</h3>
+        <p>大綱的檢查 C2 第 1 次退回是內容錯誤，第 2 次是程式把「一條」誤判成數字 1，第 3 次的 4 個 error 全是學姊台詞把法規說出口。退回 3 次碰到上限，AI 沒有自己一直改下去，而是停下來請我決定台詞的規則。</p>
+        <figure class="shot"><img src="../assets/img/lesson-10/brake-1.webp" alt="第一次剎車：AI 說流程停在 G1 等我決定，卡住的原因是 4 個 error 都是學姊台詞，並列出台詞規則的三個選項" loading="lazy"><figcaption>第一次剎車：AI 停在人工關卡，請我決定學姊台詞的規則</figcaption></figure>
+        <p>我的決定：一、<strong>先修 wiki 再重跑</strong>，wiki 補上這 24 處的但書，再自己找出 8 處同類一起修；二、<strong>學姊整個拿掉</strong>，簡報有清楚的教學結構就好。我原本想要溫暖的學姊帶新人，沒想到「學姊說的話」和「內容必須有依據」一直衝突，乾脆拿掉。</p>
+        <p>修 wiki 時又出錯（例外套到別條、同一種錯誤寫法出現在 5 處），所以改成有但書的條文「一條一句」，每修一處就搜尋同類句型一起改，第 3 次才通過。</p>
+      </li>
+      <li class="step">
+        <h3>第二次剎車：40 字的限制和「前提要寫完整」打架</h3>
+        <p>大綱第二輪審查，多半是重點為了塞進 40 字而省略前提，或圖的箭頭暗示了法規沒有的先後順序；修完程式又把「四條」當成數字。再次退回 3 次，第二次剎車。這次 AI 也整理了自己的反思：只靠文字規則提醒自己不夠，修改的時候也會產生新錯誤。</p>
+        <figure class="shot"><img src="../assets/img/lesson-10/brake-2.webp" alt="第二次剎車：AI 列出 2 個 error 的節點、問題和誰造成的，附上自己的反思和三個做法，最下面是我的回覆" loading="lazy"><figcaption>第二次剎車：AI 整理問題和反思。我的回覆：「有疑慮的就乾脆拿掉，或者放寬 40 字的限制，不要卡在咬文嚼字的地方」</figcaption></figure>
+        <p>照我的決定，字數放寬到 60 字、拿掉 3 處有疑慮的內容，C2 就通過了，0 個 error。另外，大綱這段燒了太多 token，我決定<strong>拿掉所有畫圖的環節</strong>，AI 刪掉 4 個節點、重畫狀態圖，關卡從 15 個減為 11 個。附帶的好處是「圖暗示先後」這類錯誤也一起消失了。</p>
+        <figure class="shot narrow"><img src="../assets/img/lesson-10/state-graph-v1.webp" alt="第一版狀態圖：比最後版本多了圖規格、繪圖、檢查圖、確認圖四個關卡" loading="lazy"><figcaption>第一版狀態圖：原本有圖規格、繪圖、檢查圖、確認圖 4 個關卡，後來全部拿掉（對照上面的最後版本）</figcaption></figure>
+      </li>
+    </ol>
+
+    <h3>第四階段：簡報從「法規導讀」到滿意的版本</h3>
+    <ol class="steps">
+      <li class="step">
+        <h3>檢查全部通過，做出來卻「慘不忍睹」</h3>
+        <p>照規格做出的第一版：每頁 4 個重點＋條號＋測驗，像一個法規導讀網頁。內容都對得到法規，但完全不吸引人。</p>
+        <div class="shots-2">
+          <figure class="shot"><img src="../assets/img/lesson-10/slides-v1-rejected.webp" alt="第一版投影片「新進勞工報到」：學習目標、4 個重點各附條號、下方是自我檢查選擇題" loading="lazy"><figcaption>照規格做出的第一版：重點、條號、測驗都有，但像法規導讀網頁</figcaption></figure>
+          <figure class="shot"><img src="../assets/img/lesson-10/my-verdict.webp" alt="我的評語：做出來的結果簡直是慘不忍睹，根本就是一個法規導讀的網頁，完全不吸引人，原因是內容重點太多" loading="lazy"><figcaption>我的評語：慘不忍睹，完全不吸引人，原因是重點太多</figcaption></figure>
+        </div>
+      </li>
+      <li class="step">
+        <h3>另開對話做設計稿，再回來請 AI 照設計稿改規則</h3>
+        <p>我另外開一個對話，請 AI 根據大綱做「漂亮有科技感的專業教學簡報」，只挑重要、好表達的重點，控制在 15 頁。滿意之後，再回到原本的對話，請它依我的設計稿修改規則：N3 改成依大綱＋我選的設計稿，C3 改成檢查投影片和大綱一致。</p>
+        <p>改完後 C2、C3 都通過，我試用後也滿意，存版本完成。版面換了，但每個重點還是對得到 wiki 和條號。</p>
+        <figure class="shot"><img src="../assets/img/lesson-10/slides-cover.webp" alt="最後版本的簡報封面「化工廠新人工安入門」，上方是 4 個章節的導覽" loading="lazy"><figcaption>最後版本的簡報封面：給新人自學，共 15 頁，分 4 章：先保護自己 → 看懂化學品 → 進設備作業 → 高處與應變</figcaption></figure>
+      </li>
+    </ol>
+  </section>
+
+  <section class="block" id="result">
+    <h2><span class="num">03</span>成果</h2>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>項目</th><th>結果</th></tr></thead>
+        <tbody>
+          <tr><td>資料來源</td><td>6 部工安法規，共 573 條，原文一字不改</td></tr>
+          <tr><td>LLM Wiki</td><td>64 頁：法規頁 6、情境頁 34、名詞頁 24，另有目錄和工作紀錄</td></tr>
+          <tr><td>取材</td><td>384 筆事實，之後補抽 20 筆</td></tr>
+          <tr><td>流程圖</td><td>關卡從 15 個減為 11 個，流程改了 4 次，每次都重畫狀態圖</td></tr>
+          <tr><td>剎車</td><td>2 次，都停在大綱檢查（C2 一共退回 6 次）</td></tr>
+          <tr><td>問題紀錄</td><td>reflection.md 記了 17 筆（R1～R17）</td></tr>
+          <tr class="best"><td>教學簡報</td><td>15 頁、分 4 章，每個重點都附條號，點下去就是法規原文</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>反思：問題最常出在哪裡、檢查往前移到哪</h3>
+    <p>跑 graph 之前，我就先把老師的三個反思問題交給 AI，請它每遇到一次問題就記一筆：出在哪一關、誰抓到的、怎麼修、之後能不能提早檢查。最後回頭看這 17 筆，統計問題集中在哪裡，所以反思是根據實際紀錄，不是做完才憑印象回想。</p>
+    <ul>
+      <li><strong>最常出錯的是大綱</strong>：為了塞進 40 字而省略前提或但書、圖用箭頭暗示了法規沒有的先後順序、修正時 AI 自己加了沒有依據的話。再往上追，wiki 也有同一類錯，所以真正最容易出錯的「動作」，是<strong>把法規條文改寫成短句</strong>。</li>
+      <li><strong>大圈轉了一次</strong>：第一次剎車時，問題的源頭在 wiki，所以我選擇從大綱退回去修 wiki，而不是在簡報裡打補丁。照講義的說法，常轉大圈代表檢查要往前移，所以「白話有沒有保留例外」應該寫進建 wiki 時的自我檢查。這次是先把 wiki 修好，規則還要再補。</li>
+    </ul>
+    <details class="fold">
+      <summary>檢查往前移的對照表（展開）</summary>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>問題</th><th>原本在哪裡發現</th><th>往前移到</th></tr></thead>
+          <tbody>
+            <tr><td>漏掉但書</td><td>簡報的 C1 審查</td><td>回到源頭修 wiki，再讓簡報從 N1 重跑</td></tr>
+            <tr><td>漏抽事實</td><td>N2 寫大綱時，人眼才看到</td><td>C1 程式檢查：沒有條號而被跳過的行，要說得出理由</td></tr>
+            <tr><td>用到有疑慮的事實、多出沒依據的欄位</td><td>C2 獨立審查</td><td>C2 程式檢查：warn 事實禁用、欄位白名單</td></tr>
+            <tr><td>brief 列的 wiki 頁不存在</td><td>原本設計在 C1 才檢查</td><td>N0 寫 brief 時就檢查</td></tr>
+            <tr><td>字數限制和「前提要寫完整」互相衝突</td><td>第 3 次退回、剎車</td><td>直接交給人工關卡改規則，不要用退回次數去磨</td></tr>
+            <tr><td>簡報不吸引人</td><td>做完 HTML 才發現</td><td>brief 和大綱階段：每頁只講一個核心觀念</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="links">
+      <a class="btn" href="https://lcycool-ht.github.io/safety-wiki/slides" target="_blank" rel="noopener">打開教學簡報 ↗</a>
+      <a class="btn ghost" href="https://github.com/LCYCOOL-HT/safety-wiki/blob/main/wiki/index.md" target="_blank" rel="noopener">LLM Wiki 目錄 ↗</a>
+      <a class="btn ghost" href="https://github.com/LCYCOOL-HT/safety-wiki/blob/main/slides/reflection.md" target="_blank" rel="noopener">執行與反思紀錄 ↗</a>
+      <a class="btn ghost" href="https://github.com/LCYCOOL-HT/safety-wiki" target="_blank" rel="noopener">GitHub Repository ↗</a>
+    </div>
+    <div class="callout warn"><b>提醒</b> 這份 wiki 和簡報是課堂作業，依全國法規資料庫的條文整理，僅供教學參考；法規內容以作業當時的了解為準，實際使用請以最新條文和公司 SOP 為準。</div>
+  </section>
+
+  <section class="block" id="reflection">
+    <h2><span class="num">04</span>我的心得</h2>
+    <div class="reflection">
+      <p>這次做下來，最大的感受是：AI 可以把流程跑得很仔細，但什麼時候該停下來、該改哪裡，最後還是要自己判斷，尤其碰到法規用字可以有哪些彈性、角色設定和簡報設計怎樣叫做「好看」。graph 跑起來比我想的久很多，光是大綱審查就花了超多時間，中間還停了兩次。法規每個字都可能影響意思，AI 為了寫精確就一直改來改去，token 也跟著狂燒，最後只能 cost down，把畫圖環節拿掉（我的 token QQ）。意外的是，審查竟然抓到 wiki 漏掉的好幾處但書，如果我一開始只說「幫我做簡報」，大概就直接漏過去了。這次我才比較懂老師說的「檢查往前移」：發現問題在 wiki，就先回頭把 wiki 修好。</p>
+      <p>AI 真的很守規矩，守到有時候會卡住。原本設定學姊要講話溫暖，又要求內容都要有依據，AI 就在這兩條規則之間反覆修改，最後停下來問我怎麼辦，我看了半天，乾脆直接把學姊拿掉。規則訂太死，AI 反而不太敢自己拿捏，這時候還是得有人出來拍板。最好笑的是，所有檢查都通過了，做出來的簡報還是慘不忍睹：程式能檢查內容有沒有錯，但排版好不好看真的檢查不出來。最後我直接丟一份自己喜歡的設計稿給 AI，它才照著改規則。果然老闆最大，直接說「我要長這樣」，世界就跟著我轉了 XD</p>
+      <p>如果再做一次，我會一開始就把「每頁只講一個觀念」和想要的視覺風格寫進規格，學姊這個角色會不會跟「內容要有依據」打架，也該先想清楚。這樣應該能少繞不少路，省下一些時間跟 token。</p>
+    </div>
+  </section>
+
+  <section class="block work-tips" id="work">
+    <h2>💼 帶回工作用</h2>
+    <p>這一堂可以套用到工作上的地方：</p>
+    <ol>
+      <li><b>重要文件不要一句話叫 AI 做，先畫流程</b>例如請 AI 整理教育訓練教材或 SOP，可以先拆成「規格 → 取材 → 大綱 → 成品」幾關，每關確認過再往下，錯了只退回那一關。</li>
+      <li><b>請「另一個」AI 來審，不要讓它審自己</b>AI 寫完的文件，開一個新對話，只給它成品和原始資料，請它逐條比對有沒有講錯、漏掉什麼。</li>
+      <li><b>法規改寫成白話時，特別檢查「但書」</b>「……不在此限」這類例外最容易在精簡時被刪掉。請 AI 整理法規或規範時，可以要求它列出每一條的例外有沒有保留。</li>
+      <li><b>幫 AI 設剎車，卡住時停下來問人</b>可以在指令裡寫「同一個問題改 3 次還不過，就停下來整理問題給我」，避免它一直改、越改越偏，也省 token。</li>
+      <li><b>好不好看，直接給範本</b>排版和風格很難用文字規則講清楚，給 AI 一份自己喜歡的範例，請它照著做，比寫一堆形容詞有效。</li>
+    </ol>
+  </section>
+
+  <nav class="pager" id="pager"></nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>內容整理自生成式 AI 課程的每週作業，網站由 Claude Code 依照專案裡的 CLAUDE.md 規則協助製作。</p>
+  </div>
+</footer>
+
+<script src="../assets/js/lessons.js"></script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>
