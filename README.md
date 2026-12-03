@@ -33,6 +33,7 @@
 | 8 | [股市資訊助手：讓 AI 自己用工具查股價](https://lcycool-ht.github.io/genai-lab/lessons/lesson-08.html) | 用 Tool Use 讓 AI 自己決定要查什麼、查幾次 |
 | 9 | [生成式 AI 作品集：用 CLAUDE.md 讓 AI 接手「每週新增一頁」](https://lcycool-ht.github.io/genai-lab/lessons/lesson-09.html) | 把規則寫進 CLAUDE.md，一句話就讓 AI 做出新的作品頁 |
 | 10 | [化工廠新人工安入門：讓 AI 照流程、層層檢查做出教學簡報](https://lcycool-ht.github.io/genai-lab/lessons/lesson-10.html) | 法規整理成 64 頁 wiki，再照流程圖層層檢查做出 15 頁簡報 |
+| 12 | [安安工安小學堂：統一風格工安圖卡 Agent](https://lcycool-ht.github.io/genai-lab/lessons/lesson-12.html) | 把風格寫成規則做成 Agent，封面和 4 張圖卡共用 10 項風格元素 |
 
 **不知道從哪裡看起？**
 

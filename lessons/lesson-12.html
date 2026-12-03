@@ -1,0 +1,294 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>第 12 堂｜安安工安小學堂：統一風格工安圖卡 Agent</title>
+  <meta name="description" content="先固定吉祥物長相、比較三種風格，再把選定的手帳筆記風寫成規則檔，做成只要丟一份情境筆記就能產出同一風格工安圖卡的 Agent。">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body data-root="../" data-lesson="12">
+
+<header class="site-header">
+  <div class="wrap-wide">
+    <a class="brand" href="../index.html"><span class="brand-mark">AI</span>生成式 AI 作品集</a>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="crumbs"><a href="../index.html">作品集</a> / 第 12 堂</div>
+
+  <section class="lesson-hero">
+    <div class="eyebrow">第 12 堂 · 11/24 · 為什麼聊天機器人也會畫圖</div>
+    <h1>安安工安小學堂：統一風格工安圖卡 Agent</h1>
+    <p class="lead">我做了一個專門產出工安教學圖卡的 <strong>Agent</strong>（照著規則自己完成工作的 AI 助手）：只要丟給它一份情境筆記，它就會用固定的「<strong>手帳筆記風</strong>」排出一張 A4 圖卡，由吉祥物「安安」帶新人看重點。內容沿用<a href="lesson-10.html">第 10 堂</a>的工安法規 Wiki，這次的重點是：<strong>怎麼讓每一張都長得像同一套教材</strong>。</p>
+    <div class="meta" id="lesson-meta"></div>
+    <div class="links hero-links">
+      <a class="btn" href="https://github.com/LCYCOOL-HT/safety-visual-agent" target="_blank" rel="noopener">看 GitHub 專案 ↗</a>
+    </div>
+    <figure class="shot hero-shot">
+      <img src="../assets/img/lesson-12/works-lineup.webp" alt="五張同一風格的 A4 作品並排：新人工安筆記本封面、動火作業、戶外高溫作業、申訴與職場霸凌、在高噪音場所作業，都是方格紙底、粉彩便利貼和安安貼紙" loading="lazy">
+      <figcaption>同一個 Agent、同一份規則做出的封面和 4 張圖卡：主題不同，一看就知道是同一套</figcaption>
+    </figure>
+  </section>
+
+  <section class="tldr">
+    <div class="tldr-item"><h3>想解決的問題</h3><p>教材一張一張請 AI 做，每次的顏色、版面、角色都可能不一樣，看起來不像同一套。</p></div>
+    <div class="tldr-item"><h3>AI 怎麼幫忙</h3><p>ChatGPT 畫吉祥物；在 Claude Code 裡和 AI 比較風格、把風格寫成規則；再部署到 Claude 桌面版的 Project，變成丟一份筆記就做卡的 Agent。</p></div>
+    <div class="tldr-item"><h3>成果</h3><p>A4 合輯封面＋4 張不同主題的教學圖卡，共用 10 項風格元素；其中 3 張是部署成 Agent 後，只丟一份 .md 就自動產生的。</p></div>
+  </section>
+
+  <section class="block" id="concept">
+    <h2><span class="num">01</span>先搞懂聊天機器人怎麼畫圖：把圖也變成一串編號</h2>
+    <p>這堂課的題目是「為什麼聊天機器人也會畫圖」。ChatGPT 現在可以把照片轉成某種畫風、做 3D 卡通化，也可以畫角色設定圖。這不是另外裝一個繪圖軟體，而是聊天 AI 本身就學會了「畫」。</p>
+
+    <h3>因為聊天 AI 原本只會猜下一個字，要畫圖就得讓圖也變成「字」</h3>
+    <p>第 12 堂講義先複習 LLM 的原理：<strong>Tokenizer</strong> 先把文字換成一串編號（token），例如「我想學習生成式 AI」會變成 7522、18165……這樣的數字，AI 再一個一個猜下一個編號。講義說的做法叫 <strong>Early Fusion</strong>：<strong>把圖像也當成一種「語言」</strong>，圖像 token 和文字 token 放進同一個模型裡一起處理。</p>
+
+    <h3>所以要有「圖像的 tokenizer」：把圖切成一塊塊，每塊換成一個編號</h3>
+    <p>講義介紹的一種方法是 <strong>VQ-VAE</strong>：把圖切成一塊一塊，每一塊只能從固定的幾種選擇裡挑最像的那一個，於是<strong>一張圖就變成一系列的編號</strong>。之後就能像寫文字一樣，讓模型預測下一個圖像 token，最後再把這串編號畫回圖（講義提到的 VQ-GAN 用來提升畫質）。</p>
+    <div class="flow">
+      <div><b>文字描述</b>用 prompt 說要畫什麼（我描述「圓頂小機器人、積木玩具風」）</div>
+      <div class="arrow">→</div>
+      <div><b>換成 token</b>文字和參考圖都變成編號（我附上角色設定圖當參考）</div>
+      <div class="arrow">→</div>
+      <div><b>猜下一個 token</b>像寫文字一樣，一塊一塊猜出圖的編號</div>
+      <div class="arrow">→</div>
+      <div><b>畫回圖片</b>把編號還原成圖（我拿到安安的設定圖和 6 個姿勢）</div>
+    </div>
+
+    <h3>但「猜」出來的圖每次都可能不一樣，所以要先固定角色和風格</h3>
+    <p>既然圖是一塊一塊猜出來的，同一段描述，每次畫出的角色就可能長得不一樣。講義的建議是：<strong>做好角色設定圖，方便日後固定角色</strong>生成圖片。我就是這樣做的：先生成安安的設定圖，再附上它生成 6 個姿勢，之後所有作品都重複使用這 6 張，不再重新生圖。風格也一樣，第一輪只用文字描述畫風，三個候選長得超像，要把色調、筆觸、字型、構圖、角色逐項寫清楚才拉得開（見下方過程）。</p>
+
+    <h3>一般人在 AI 聊天助手裡就會碰到它：想要一致，就要講具體、附參考</h3>
+    <p>它不是一個要另外下載的 App，ChatGPT 這類 <a href="../tools/chat-assistant.html">AI 聊天助手</a>已經內建生圖功能，直接打字描述就能畫。使用時要留意：<strong>模糊的描述只會換來模糊、每次都不一樣的結果</strong>。要做一整套教材，先準備一張角色設定圖或範例圖，之後每次都附上；而像我這次一樣，版面和文字交給 HTML 規則固定，只讓 AI 生成角色，整套的風格會更穩。</p>
+  </section>
+
+  <section class="block" id="process">
+    <h2><span class="num">02</span>過程</h2>
+
+    <div class="callout"><b>名詞小抄</b>
+      <ul>
+        <li><strong>Agent</strong>：照著事先寫好的規則，自己讀檔案、完成工作的 AI 助手。這次它負責「把一份情境筆記做成一張圖卡」。</li>
+        <li><strong>Project（專案）</strong>：Claude、ChatGPT 等 AI 聊天助手裡的功能。可以先設定好 Instructions（專案指示），之後在這個專案裡的每段對話，AI 都會照著做。</li>
+        <li><strong>Cowork 模式</strong>：Claude 桌面版 Project 的一種對話模式，可以讀寫電腦裡的資料夾；一般的 Chat 模式讀不到本機資料夾。</li>
+        <li><strong>skill</strong>：寫給 AI 的「工作 SOP」，例如做卡的步驟、版面骨架、圖示庫，需要時 AI 會自己載入照著做。</li>
+        <li><strong>CSS</strong>：網頁的「外觀設定檔」，顏色、字型、間距都寫在這裡。所有圖卡共用同一支，改一個地方，全部一起變。</li>
+      </ul>
+    </div>
+
+    <p>這次用了三個 AI 工具，各做一件事：ChatGPT（gpt-image-2）<strong>只用來畫吉祥物</strong>；Claude Code 用來和 AI 討論風格、寫 Agent 的規則檔和 skill、檢查產出；Claude 桌面版的 Project（Cowork 模式）則是部署好的 Agent 本身，負責實際做卡。</p>
+
+    <h3>第一階段：先把角色和風格定下來</h3>
+    <ol class="steps">
+      <li class="step">
+        <h3>先畫吉祥物的角色設定圖，再附上它生成 6 個姿勢</h3>
+        <p>我用 ChatGPT（gpt-image-2）先產生「安安」的角色設定圖，再<strong>附上這張設定圖</strong>生成 6 個姿勢，確保每個姿勢都是同一個角色。姿勢合輯圖再用 Python 裁切去背，存成 6 個獨立的檔案。</p>
+        <p>我原本想做「類似 R2-D2 的樂高風小機器人」，AI 提醒我這兩個都是受保護的角色和商標，所以 prompt 只描述「圓頂小機器人」和「積木玩具風」的特徵，做成原創角色。</p>
+        <div class="shots-2">
+          <figure class="shot"><img src="../assets/img/lesson-12/mascot-sheet.webp" alt="安安的角色設定圖：黃色安全帽頭、藍色大眼、白色積木身體加橘色反光條和綠十字，有正面、側面、背面和三種表情" loading="lazy"><figcaption>角色設定圖：正、側、背面和表情，之後生圖都附上它當參考</figcaption></figure>
+          <figure class="shot"><img src="../assets/img/lesson-12/mascot-poses.webp" alt="同一隻安安的 6 個姿勢排成兩排：指向上方、舉手喊停拿禁止牌、比讚打勾、思考、驚慌、揮手" loading="lazy"><figcaption>附上設定圖，一次生成 6 個姿勢，再用程式裁成單張</figcaption></figure>
+        </div>
+      </li>
+      <li class="step">
+        <h3>同一份內容做三種風格，第一輪太像，就要求五項規則逐條寫清楚</h3>
+        <p>我用同一份內容（動火作業）請 AI 做 3 種風格候選。第一輪的 3 個風格<strong>太像</strong>，看不出差別，所以第二輪我要求每種風格都把「<strong>色調、筆觸、字型、構圖、角色用法</strong>」五項規則寫清楚，差異才一眼看得出來。</p>
+        <div class="shots-3">
+          <figure class="shot"><img src="../assets/img/lesson-12/style-manual.webp" alt="風格候選一「積木說明書風」：冷灰白底、藍色大步驟編號，像組裝說明書一樣由上到下排列" loading="lazy"><figcaption>① 積木說明書風</figcaption></figure>
+          <figure class="shot"><img src="../assets/img/lesson-12/style-poster.webp" alt="風格候選二「復古海報風」：朱紅色斜切底、超大標題、安安拿禁止牌當主角" loading="lazy"><figcaption>② 復古海報風</figcaption></figure>
+          <figure class="shot"><img src="../assets/img/lesson-12/style-notebook.webp" alt="風格候選三「手帳筆記風」：方格紙底、粉彩便利貼、手繪框線和安安貼紙" loading="lazy"><figcaption>③ 手帳筆記風 ✅</figcaption></figure>
+        </div>
+        <details class="fold">
+          <summary>三種風格的五項規則對照（展開）</summary>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>項目</th><th>① 積木說明書風</th><th>② 復古海報風</th><th>③ 手帳筆記風</th></tr></thead>
+              <tbody>
+                <tr><td>色調</td><td>冷灰白底，積木藍為主、安全黃為輔，紅色只用在禁止事項</td><td>只用 4 色：紙色、朱紅、深藍、芥末黃，不用綠色</td><td>方格紙底，便利貼用粉彩黃藍綠紫，粉紅只用在禁止事項，重點畫螢光黃</td></tr>
+                <tr><td>筆觸</td><td>不描邊，積木塊上亮下暗、上面有凸點</td><td>不描邊，色塊疊印，網點陰影、紙張顆粒</td><td>手繪抖動框，紙膠帶，便利貼傾斜</td></tr>
+                <tr><td>字型</td><td>思源黑體 Black，幾何、理性</td><td>思源宋體 Black 超大標題，有復古印刷感</td><td>霞鶩文楷，像手寫筆記</td></tr>
+                <tr><td>構圖</td><td>由上而下的組裝步驟，超大步驟編號</td><td>上半部斜切色塊海報，下半部三欄資訊</td><td>便利貼拼貼，但對齊兩欄網格，用手繪箭頭串起閱讀順序</td></tr>
+                <tr><td>安安的用法</td><td>小尺寸導覽員，每頁最多 3 次</td><td>大尺寸主角，每頁只出現 1 次</td><td>白邊貼紙，每頁 3～4 張</td></tr>
+                <tr><td>給人的感覺</td><td>清楚、專業</td><td>醒目、有個性，遠看也很搶眼</td><td>親切、像學長姐的筆記</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+        <p>過程中也發現程式畫的情境插畫不好看，所以把插畫拿掉，改用「簡單線條圖示＋吉祥物貼紙」。最後我選了手帳筆記風：親切、像學長姐的筆記，最適合新人教材。</p>
+      </li>
+    </ol>
+
+    <h3>第二階段：把風格寫成規則，做成 Agent</h3>
+    <ol class="steps">
+      <li class="step">
+        <h3>所有視覺數值抽到一支共用 CSS，做卡流程寫成 skill</h3>
+        <p>風格穩定的關鍵是：<strong>Agent 只負責填內容，不能自己決定外觀</strong>。所以所有顏色、字型、尺寸都集中在一支共用 CSS（styles/notebook.css），每張圖卡都連到它；做卡的流程、HTML 骨架、圖示庫、Lesson 編號表，寫成這個專案專用的 skill。</p>
+        <p>規則分成兩層，避免同一份規則存在兩個地方、改了一邊忘了另一邊：</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>位置</th><th>內容</th></tr></thead>
+            <tbody>
+              <tr><td>Project Instructions</td><td>短短的「入口」：你是誰、先讀哪些規則檔、產出放哪裡、哪些檔案不能改</td></tr>
+              <tr><td>專案資料夾裡的規則檔</td><td>實際的風格規則：完整風格規範（style-guide.md）、做卡流程（SKILL.md）、所有視覺數值（notebook.css）</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <details class="fold">
+          <summary>風格規則摘要：手帳筆記風（展開）</summary>
+          <p>一句話定位：像一位認真的學長姐，把工安重點整理在自己的方格筆記本上，再貼上吉祥物「安安」的貼紙。</p>
+          <div class="table-wrap">
+            <table class="data">
+              <thead><tr><th>項目</th><th>規則</th></tr></thead>
+              <tbody>
+                <tr><td>色調</td><td>米白方格紙底 #FDFCF7。便利貼只用 4 種粉彩（黃、藍、綠、紫）。粉紅和紅色只能用在「絕對不能做」。重點用螢光黃 #FFE45C。文字和線條一律用墨水色 #2B2F36，不用純黑</td></tr>
+                <tr><td>筆觸</td><td>手繪抖動外框（只抖框不抖字）。便利貼傾斜 ±1.2°，加上紙膠帶。螢光筆畫重點。手繪曲線箭頭</td></tr>
+                <tr><td>字型</td><td>標題和「要記住的話」用霞鶩文楷（手寫感），說明內文用思源黑體（好讀），兩種不能互換</td></tr>
+                <tr><td>構圖</td><td>由上到下固定 6 段：標頭 → 一句話重點 → 3～4 步流程 → 兩欄便利貼 → 小提醒 → 頁尾法源。便利貼雖然傾斜，但對齊兩欄網格，亂中有序</td></tr>
+                <tr><td>角色</td><td>只用 6 個定案姿勢，一律做成白邊貼紙，每個姿勢有固定位置：右上揮手、重點旁指著、禁止區喊停、提醒旁思考</td></tr>
+                <tr><td>分類色</td><td>5 個分類各有一個固定顏色，圖卡的分類標籤和封面目錄共用同一組顏色</td></tr>
+                <tr><td>不要用</td><td>漸層、霓虹色、照片、寫實插畫、粗黑框、直角硬邊的方塊</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </details>
+      </li>
+      <li class="step">
+        <h3>在 Claude 桌面版建立 Project，掛上資料夾、貼上指示</h3>
+        <p>Project 的 Folder 掛上這個專案資料夾，Instructions 貼上事先寫好的指示原稿。一開始用 Chat 模式，結果讀不到本機資料夾，所以改成 <strong>Cowork 模式</strong>。</p>
+        <figure class="shot"><img src="../assets/img/lesson-12/project-instructions.webp" alt="Claude 桌面版 Project「工安教學圖卡專案（安安工安小學堂）」的 Set project instructions 視窗，右側 Folder 掛載 safety-visual-agent 資料夾" loading="lazy"><figcaption>設定專案指示：右邊掛上專案資料夾，指示內容以資料夾裡的原稿為準</figcaption></figure>
+      </li>
+      <li class="step">
+        <h3>使用方式只有一句話：把情境 .md 拖進對話框，輸入「做成圖卡」</h3>
+        <p>Agent 會自己查出這個情境的 Lesson 編號和分類、把法條改寫成輕鬆好懂的白話（但數字一個都不改，例如 18%、85 分貝、40°C）、套用固定的版面和安安貼紙，最後回報刪掉了原文哪些內容，以及數字核對的結果。</p>
+        <figure class="shot"><img src="../assets/img/lesson-12/cowork-command.webp" alt="左邊是第 10 堂 wiki 的情境檔案清單，右邊在 Project 對話框附上「戶外高溫作業.md」，輸入「做成圖卡」" loading="lazy"><figcaption>從第 10 堂的 wiki 拖一份情境筆記進來，輸入「做成圖卡」</figcaption></figure>
+      </li>
+    </ol>
+
+    <h3>第三階段：檢查產出，修規則而不是修那一張</h3>
+    <ol class="steps">
+      <li class="step">
+        <h3>Agent 回報：新圖示沒登錄，因為兩條規則互相打架</h3>
+        <p>每張圖卡我都會對照原文和風格規範檢查一次。第一張自動產生的「戶外高溫作業」，Agent 回報它畫了兩個新圖示（水杯、陽傘），但 skill 說新圖示要登錄進圖示庫，Instructions 卻規定不能改 skill 資料夾，它夾在中間，<strong>兩邊都不敢動</strong>，只好問我。</p>
+        <figure class="shot"><img src="../assets/img/lesson-12/agent-report.webp" alt="Agent 的英文回報：做好了 notes 和 html 兩個檔案，列出刪減了原文哪些內容、數字核對結果，最後說新圖示因為不能改 skill 資料夾所以沒有登錄" loading="lazy"><figcaption>Agent 回報做了什麼、刪了什麼、數字核對結果，最後一段說明為什麼沒登錄新圖示</figcaption></figure>
+      </li>
+      <li class="step">
+        <h3>回頭修規則：允許在圖示庫新增圖示，下一張就自動照做</h3>
+        <p>發現問題時，我不是只修那一張卡，而是回頭修規則，讓之後的每一張都不會再犯。這次在 Instructions 加了例外：<strong>可以在圖示庫新增圖示</strong>，但不能改動已有的。</p>
+        <figure class="shot narrow"><img src="../assets/img/lesson-12/fix-rules.webp" alt="已經修正的流程問題：把水杯、陽傘補進 icons.md，並在 project-instructions.md 加上可以在 icons.md 新增圖示的例外" loading="lazy"><figcaption>修正設定：補登兩個圖示，並在指示裡加上例外</figcaption></figure>
+        <p>修正之後做「在高噪音場所作業」，Agent 就自己把新畫的耳塞、耳朵圖示登錄進圖示庫，也自己做了數字核對。它甚至把自己從表格推算出的「每多 5 分貝，時間少一半」刪掉，因為原文沒有這個數字。</p>
+        <figure class="shot narrow"><img src="../assets/img/lesson-12/agent-report-fixed.webp" alt="修正後 Agent 的中文回報：產生的檔案、icons.md 新增耳塞和耳朵兩列、版面檢查、刪掉了原文哪些內容、數字核對，並說明刪掉了自己推算的 5 分貝" loading="lazy"><figcaption>修正後的回報：新圖示自己登錄，數字也自己核對</figcaption></figure>
+      </li>
+      <li class="step">
+        <h3>其他調整：審核放寬、不做 PNG</h3>
+        <p>做卡過程中調整過的設定：</p>
+        <div class="table-wrap">
+          <table class="data">
+            <thead><tr><th>遇到的狀況</th><th>怎麼調整</th></tr></thead>
+            <tbody>
+              <tr><td>第一輪的 3 個風格太像</td><td>每種風格都要寫出色調、筆觸、字型、構圖、角色五項規則</td></tr>
+              <tr><td>程式畫的情境插畫不好看</td><td>拿掉插畫，改用「簡單線條圖示＋吉祥物貼紙」</td></tr>
+              <tr><td>Chat 模式讀不到資料夾</td><td>改用 Cowork 模式</td></tr>
+              <tr><td>專案移除了原始資料夾</td><td>輸入改成「使用者提供的 .md」，Lesson 編號直接寫死在編號表裡</td></tr>
+              <tr><td>Agent 畫了新圖示卻沒登錄</td><td>允許在圖示庫新增圖示</td></tr>
+              <tr><td>原文沒有禁止事項，Agent 只好自己改寫</td><td>規定可以把原文的要求反過來寫，觀念對就好</td></tr>
+              <tr><td>審核太咬文嚼字</td><td>檢查只看「觀念正確、數字正確」，不逐字比對原文</td></tr>
+              <tr><td>不需要 PNG</td><td>成品只產出 HTML，截圖只用來檢查版面</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section class="block" id="result">
+    <h2><span class="num">03</span>成果</h2>
+    <p>同一個 Agent、同一份規則，產出兩種用途：A4 合輯封面和 A4 教學圖卡，圖卡涵蓋 4 個不同主題。封面和「動火作業」是設計階段的樣板，另外 3 張是部署成 Agent 之後，只丟一份 .md 就自動產生的。整套規劃 29 個情境，各做一張圖卡。</p>
+    <figure class="shot narrow">
+      <img src="../assets/img/lesson-12/card-heat.webp" alt="戶外高溫作業圖卡：標題下是「多補水、常休息，有人不舒服馬上通報！」，接著是補補水、躲陰涼、看身體、再上工四步流程，四張便利貼和熱疾病警訊，安安貼紙在右上、左側和禁止區" loading="lazy">
+      <figcaption>Agent 自動產生的「戶外高溫作業」：數字（第四級、六小時）和原文一致，紅色只出現在「絕對不能做」</figcaption>
+    </figure>
+
+    <h3>哪裡看得出風格一致</h3>
+    <p>封面和 4 張圖卡用途不同、主題不同，卻共用下面這 10 項元素：</p>
+    <div class="table-wrap">
+      <table class="data">
+        <thead><tr><th>#</th><th>元素</th><th>圖卡</th><th>封面</th></tr></thead>
+        <tbody>
+          <tr><td class="num">1</td><td>方格紙底＋左側 7 個裝訂孔</td><td>✔</td><td>✔</td></tr>
+          <tr><td class="num">2</td><td>霞鶩文楷標題＋黃色螢光底線</td><td>✔</td><td>✔</td></tr>
+          <tr><td class="num">3</td><td>所有框都是手繪抖動線</td><td>✔</td><td>✔</td></tr>
+          <tr><td class="num">4</td><td>只用 5 種粉彩便利貼，有傾斜、有紙膠帶</td><td>✔</td><td>✔</td></tr>
+          <tr><td class="num">5</td><td>3～4 步的手繪圓圈流程，最後一步是紅色</td><td>✔</td><td>✔</td></tr>
+          <tr><td class="num">6</td><td>安安是白邊貼紙，姿勢固定在同樣位置</td><td>✔</td><td>✔</td></tr>
+          <tr><td class="num">7</td><td>分類顏色一致（圖卡的標籤＝封面的目錄色）</td><td>✔</td><td>✔</td></tr>
+          <tr><td class="num">8</td><td>頁尾虛線＋「安安工安小學堂」</td><td>✔</td><td>✔</td></tr>
+          <tr><td class="num">9</td><td>粉紅和紅色只出現在禁止事項</td><td>✔</td><td>—</td></tr>
+          <tr><td class="num">10</td><td>內文 ≥ 14px，內容不超出 A4</td><td>✔</td><td>✔</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3>風格跑掉時怎麼修正</h3>
+    <p>要整體改風格時（例如「便利貼淡一點」），只改共用 CSS 最上方的設定值，所有圖卡和封面會一起變。常見的走樣狀況：</p>
+    <details class="fold">
+      <summary>症狀、原因和修正方式（展開）</summary>
+      <div class="table-wrap">
+        <table class="data">
+          <thead><tr><th>症狀</th><th>原因</th><th>修正方式</th></tr></thead>
+          <tbody>
+            <tr><td>看起來太亂</td><td>傾斜角太大，或便利貼沒對齊網格</td><td>調小 CSS 的傾斜角設定</td></tr>
+            <tr><td>看起來太死板、像表格</td><td>傾斜或抖動被拿掉了</td><td>補回手繪抖動框和傾斜的設定</td></tr>
+            <tr><td>顏色變花</td><td>用了規定以外的顏色</td><td>全部換回 CSS 裡定義好的顏色，圖示只能用便利貼的顏色</td></tr>
+            <tr><td>紅色到處都是</td><td>把禁止色拿來當裝飾</td><td>改成黃、藍、綠、紫，紅色只留給禁止事項</td></tr>
+            <tr><td>字變成正黑體</td><td>字型沒載入</td><td>確認有連網、字型連結正確</td></tr>
+            <tr><td>內容超出 A4</td><td>字太多</td><td>先刪字，不縮字：每區最多 5 點、每點 ≤ 30 字</td></tr>
+            <tr><td>安安太多或長得不一樣</td><td>加了貼紙，或用了新生成的圖</td><td>一頁最多 4 張，只能用 6 張定案圖</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <div class="links">
+      <a class="btn" href="https://github.com/LCYCOOL-HT/safety-visual-agent" target="_blank" rel="noopener">GitHub 專案 ↗</a>
+      <a class="btn ghost" href="https://github.com/LCYCOOL-HT/safety-wiki/tree/main/wiki/%E6%83%85%E5%A2%83" target="_blank" rel="noopener">第 10 堂 wiki 的情境筆記 ↗</a>
+    </div>
+    <div class="callout warn"><b>提醒</b> 圖卡是課堂作業，內容整理自全國法規資料庫的條文，僅供教學參考；法規和 AI 工具的功能以作業當時的了解為準，實際使用請以最新條文和公司 SOP 為準。</div>
+  </section>
+
+  <section class="block" id="reflection">
+    <h2><span class="num">04</span>我的心得</h2>
+    <div class="reflection">
+      <p>一開始我只用文字描述想要的畫風，結果生出來的三個候選版本長得超像，完全看不出差別。後來請 AI 把色調、筆觸、字型、構圖、角色這五件事條列寫清楚，畫面才終於拉開距離。這讓我體會到：模糊的 prompt 只會換來模糊的結果，想要風格一致，得先把「風格」講到具體。風格選擇其實有點糾結，我私心最喜歡說明書風，但總覺得記憶點不夠強，最後還是選了老師最喜歡的手帳筆記風 XD。吉祥物安安也有個小插曲：本來想做像 R2-D2 的樂高風小機器人，AI 提醒我有版權和商標問題，才趕快改做原創的安安；為了避免它每次都長得不一樣，我先做一張角色設定圖，之後每次生圖都附上當參考。</p>
+      <p>部署成 Agent 之後，每做一張卡我都檢查一次，順便釐清規則是不是有問題。例如規則禁止修改 skill 資料夾，skill 卻要求登錄新圖示，AI 夾在中間，只好兩邊都不敢動。也有一次 AI 突然進入龜毛模式，建議拿原文逐字抓漏，還擅自把標準調嚴，我趕快幫它放寬：這是給新人看的輕鬆教材，只要觀念跟數字沒錯就夠了。</p>
+      <p>如果還有機會重做，我開工前一定會先確認最後要交的格式，才不會做到尾聲才發現不用 PNG、要大改流程；也會更早把風格轉成具體數值，應該就能少繞很多冤枉路了！</p>
+    </div>
+  </section>
+
+  <section class="block work-tips" id="work">
+    <h2>💼 帶回工作用</h2>
+    <p>這一堂可以套用到工作上的地方：</p>
+    <ol>
+      <li><b>要 AI 做出一致的風格，先把風格拆成五項寫清楚</b>例如請 AI 做部門的宣導海報或教育訓練投影片，與其說「活潑一點」，不如寫明色調、筆觸、字型、構圖、角色用法，再請它照規則做。</li>
+      <li><b>做一張角色設定圖，之後每次都附上</b>部門或活動想用固定的吉祥物時，先生成正面、側面、表情的設定圖，之後請 AI 畫新姿勢都附上它，角色才不會每次長得不一樣。</li>
+      <li><b>先讓 AI 做幾種候選，再自己挑</b>同一份內容請 AI 做 2～3 種風格，並排比較，比在腦中想像更容易決定；差異不夠明顯時，就請它把各風格的規則寫得更具體。</li>
+      <li><b>AI 做錯時修規則，不只修那一份</b>把常用的工作交代寫成 Project 的指示或規則檔；發現問題就回頭改規則，下一份才會自動照著做。</li>
+      <li><b>檢查標準要符合用途</b>給新人的輕鬆教材，檢查「觀念正確、數字正確」就夠；AI 開始逐字挑剔時，記得幫它放寬，不然會卡在不重要的地方。</li>
+    </ol>
+  </section>
+
+  <nav class="pager" id="pager"></nav>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>內容整理自生成式 AI 課程的每週作業，網站由 Claude Code 依照專案裡的 CLAUDE.md 規則協助製作。</p>
+  </div>
+</footer>
+
+<script src="../assets/js/lessons.js"></script>
+<script src="../assets/js/main.js"></script>
+</body>
+</html>

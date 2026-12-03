@@ -25,7 +25,8 @@ window.SKILLS = {
   "ai-persona":    { name: "替 AI 設定角色",       desc: "回答規則和說話語氣分開寫，換角色、換語氣也不影響內容的嚴謹。" },
   "ai-tools":      { name: "給 AI 工具去查",       desc: "AI 不知道的最新資料，做成工具讓它自己判斷何時去查、查幾次。" },
   "rules-file":    { name: "幫 AI 寫員工手冊",     desc: "把要求寫成一份規則檔，開新對話 AI 先讀；發現做錯就補一條規則，下次不再犯。" },
-  "workflow-graph":{ name: "拆成有檢查的流程",     desc: "把工作拆成幾個關卡，每關用程式或另一個 AI 檢查，錯在哪關就退回哪關，卡住就停下來交給人決定。" }
+  "workflow-graph":{ name: "拆成有檢查的流程",     desc: "把工作拆成幾個關卡，每關用程式或另一個 AI 檢查，錯在哪關就退回哪關，卡住就停下來交給人決定。" },
+  "style-spec":    { name: "把風格講具體",         desc: "色調、筆觸、字型、構圖、角色逐項寫清楚，再附角色設定圖當參考，AI 每次做出來才會是同一套。" }
 };
 
 /* 工具清單：LESSONS 的 tools 欄位只能用這裡的名稱。
@@ -152,6 +153,18 @@ window.LESSONS = [
     cover: "assets/img/lesson-10/slides-cover.webp",
     tools: ["Claude Code", "GitHub Pages"],
     skills: ["workflow-graph", "ai-asks-me", "ground-in-docs", "rules-file", "human-judge"],
+    isNew: true
+  },
+  {
+    no: 12,
+    date: "2026-11-24",
+    course: "為什麼聊天機器人也會畫圖",
+    title: "安安工安小學堂：統一風格工安圖卡 Agent",
+    summary: "先用角色設定圖固定吉祥物「安安」的長相，比較三種風格後，把手帳筆記風寫成規則檔，做成丟一份情境筆記就能產出 A4 工安圖卡的 Agent。封面和 4 張圖卡共用 10 項風格元素。",
+    url: "lessons/lesson-12.html",
+    cover: "assets/img/lesson-12/card-heat.webp",
+    tools: ["AI 聊天助手", "Claude Code"],
+    skills: ["style-spec", "rules-file", "ai-ideas", "human-judge"],
     isNew: true
   }
 ];
